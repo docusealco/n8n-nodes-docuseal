@@ -20,7 +20,7 @@ export class DocusealApi implements ICredentialType {
 			name: 'baseUrl',
 			type: 'string',
 			default: 'https://api.docuseal.com',
-			description: 'For example: https://sign.mycompany.tld',
+			description: 'For example: https://sign.mycompany.tld/api',
 		},
 		{
 			displayName: 'API Key',

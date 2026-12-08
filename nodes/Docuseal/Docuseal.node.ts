@@ -22,7 +22,7 @@ export class Docuseal implements INodeType {
 		icon: { light: 'file:logo.svg', dark: 'file:logo.dark.svg' },
 		group: ['transform'],
 		version: 1,
-		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
+		subtitle: '={{$parameter["operation"]}}',
 		description: 'Create, send, and sign documents',
 		usableAsTool: true,
 		defaults: {
@@ -119,16 +119,24 @@ export class Docuseal implements INodeType {
 			async getTemplates(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
 				const currentValue = this.getCurrentNodeParameter('templateId') as string;
 
-				const qs: IDataObject = { per_page: 50 };
+				const qs: IDataObject = { limit: 100 };
 
 				if (currentValue && typeof currentValue === 'string' && currentValue.length > 0) {
 					qs.q = currentValue;
 				}
 
-				const response = await apiRequest.call(this, 'GET', '/templates', {}, qs);
-				const list = (response?.data ?? []) as Array<{ id: number; name: string }>;
+				const templates: Array<{ id: number; name: string }> = [];
+				let page: Array<{ id: number; name: string }>;
 
-				return list.map((t) => ({
+				do {
+					const response = await apiRequest.call(this, 'GET', '/templates', {}, qs);
+
+					page = (response?.data ?? []) as Array<{ id: number; name: string }>;
+					templates.push(...page);
+					qs.after = page[page.length - 1]?.id;
+				} while (page.length === 100);
+
+				return templates.map((t) => ({
 					name: `${t.name} (${t.id})`,
 					value: t.id,
 				}));
@@ -329,11 +337,11 @@ async function createSubmissionFromDocx(this: IExecuteFunctions, i: number): Pro
 	};
 
 	if (documents.document && documents.document.length) {
-		payload.documents = documents.document.map((doc) => {
+		payload.documents = documents.document.map((doc, index, docs) => {
 			const document: IDataObject = {};
 			if (doc.name) document.name = doc.name;
 			if (doc.file) document.file = doc.file;
-			if (doc.position !== undefined) document.position = doc.position;
+			document.position = docs.some((d) => d.position) ? doc.position : index;
 			return document;
 		});
 	}
@@ -388,14 +396,14 @@ async function createSubmissionFromHtml(this: IExecuteFunctions, i: number): Pro
 	};
 
 	if (documents.document && documents.document.length) {
-		payload.documents = documents.document.map((doc) => {
+		payload.documents = documents.document.map((doc, index, docs) => {
 			const document: IDataObject = {};
 			if (doc.name) document.name = doc.name;
 			if (doc.html) document.html = doc.html;
 			if (doc.html_header) document.html_header = doc.html_header;
 			if (doc.html_footer) document.html_footer = doc.html_footer;
 			if (doc.size) document.size = doc.size;
-			if (doc.position !== undefined) document.position = doc.position;
+			document.position = docs.some((d) => d.position) ? doc.position : index;
 			return document;
 		});
 	}
@@ -454,11 +462,11 @@ async function createSubmissionFromPdf(this: IExecuteFunctions, i: number): Prom
 	};
 
 	if (documents.document && documents.document.length) {
-		payload.documents = documents.document.map((doc) => {
+		payload.documents = documents.document.map((doc, index, docs) => {
 			const document: IDataObject = {};
 			if (doc.name) document.name = doc.name;
 			if (doc.file) document.file = doc.file;
-			if (doc.position !== undefined) document.position = doc.position;
+			document.position = docs.some((d) => d.position) ? doc.position : index;
 			return document;
 		});
 	}

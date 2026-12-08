@@ -163,7 +163,7 @@ You'll need your **DocuSeal API key** to connect n8n to your account.
 3. Search for "DocuSeal" and select **DocuSeal API**
 4. Fill in the following fields:
    - **API Key** – your generated API key
-   - **Server** – choose between *Global Server* or *Europe Server*
+   - **Server Domain** – `https://api.docuseal.com` for Global, `https://api.docuseal.eu` for Europe, or your own URL with `/api` for On-Premises, for example `https://sign.mycompany.tld/api`
 5. Click **Save**
 
 ### Authentication Methods
@@ -176,7 +176,7 @@ This node supports two authentication methods:
 ## Compatibility
 
 - **n8n** version `0.187.0` or later
-- **Node.js** version `18.10` or later
+- **Node.js** version `20.15` or later
 
 ## Usage Examples
 
@@ -263,7 +263,7 @@ Set expiration dates for signature requests:
 ### 🧩 Common Issues
 
 #### 🔑 Invalid API Key error
-**Solution:** Verify your API key is correct and matches the selected server (Global/Europe)
+**Solution:** Verify your API key is correct and matches the **Server Domain**
 
 #### 📄 Template not found
 **Solution:** Ensure the template exists in your DocuSeal account and is not archived

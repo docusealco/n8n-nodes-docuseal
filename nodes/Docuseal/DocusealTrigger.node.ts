@@ -96,7 +96,7 @@ export class DocusealTrigger implements INodeType {
 			async checkExists(this: IHookFunctions): Promise<boolean> {
 				const webhookData = this.getWorkflowStaticData('node');
 				const webhookUrl = this.getNodeWebhookUrl('default') as string;
-				const webhooks = await apiRequest.call(this, 'GET', '/webhook_urls', {}, {});
+				const webhooks = await apiRequest.call(this, 'GET', '/webhook_urls', {}, { limit: 100 });
 
 				for (const webhook of (webhooks.data ?? []) as Array<{ id: string; url: string }>) {
 					if (webhook.url === webhookUrl) {
